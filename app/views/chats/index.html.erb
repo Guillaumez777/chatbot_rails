@@ -1,0 +1,59 @@
+<main class="chat-page">
+  <h1>Chatbot Rails</h1>
+
+  <section class="chat-window">
+    <% if @messages.any? %>
+      <% @messages.each do |message| %>
+        <article class="message <%= message.role %>">
+          <strong><%= message.role == "user" ? "Toi" : "Bot" %>:</strong>
+          <p><%= message.content %></p>
+        </article>
+      <% end %>
+    <% else %>
+      <p class="empty-state">Commence la conversation en envoyant un message.</p>
+    <% end %>
+  </section>
+
+  <section class="chat-form">
+    <%= form_with model: @message, url: chats_path, local: true do |f| %>
+      <%= f.text_area :content, rows: 3, placeholder: "Ecris ton message..." %>
+      <% if @message.errors.any? %>
+        <ul class="errors">
+          <% @message.errors.full_messages.each do |error| %>
+            <li><%= error %></li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <%= f.submit "Envoyer" %>
+    <% end %>
+    <%= button_to "Effacer", clear_chats_path, method: :delete, class: "btn-delete" %>
+  </section>
+</main>
+
+<%# Ce code permet de enter pour envoyer le message %>
+<%= javascript_tag do %>
+  (function () {
+    if (window.__chatEnterSubmitReady) return;
+    window.__chatEnterSubmitReady = true;
+
+    function bindChatEnterSubmit() {
+      var textarea = document.querySelector(".chat-form textarea");
+      if (!textarea || textarea.getAttribute("data-enter-submit-bound") === "true") return;
+      textarea.setAttribute("data-enter-submit-bound", "true");
+
+      textarea.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" || e.shiftKey) return;
+        e.preventDefault();
+
+        var form = textarea.closest("form");
+        if (!form) return;
+
+        var submit = form.querySelector("input[type=submit]");
+        if (submit) submit.click();
+      });
+    }
+    console.log("<%= @message %>")
+    document.addEventListener("turbolinks:load", bindChatEnterSubmit);
+  })();
+<% end %>
