@@ -1,6 +1,11 @@
 <main class="chat-page">
   <h1>Chatbot Rails</h1>
 
+
+  <script>
+    console.log("<%= j @debug_message %>");
+  </script>
+
   <section class="chat-window">
     <% if @messages.any? %>
       <% @messages.each do |message| %>
@@ -53,7 +58,6 @@
         if (submit) submit.click();
       });
     }
-    console.log("<%= @message %>")
     document.addEventListener("turbolinks:load", bindChatEnterSubmit);
   })();
 <% end %>

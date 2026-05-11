@@ -2,6 +2,7 @@ class ChatsController < ApplicationController
   def index
     @messages = Message.order(:created_at)
     @message = Message.new
+    @debug_message = "Bonjour depuis le controller"
   end
 
   def create
@@ -28,12 +29,14 @@ class ChatsController < ApplicationController
     params.require(:message).permit(:content)
   end
 
-  def generate_reply(input)
-    cleaned_input = input.to_s.strip
+  def generate_reply(_input)
+    conversation = Message.order(:created_at).last(20).map do |m|
+      { "role" => m.role, "content" => m.content.to_s.strip }
+    end
 
-    return "Bonjour ! Pose-moi une question et je t'aiderai avec plaisir." if cleaned_input.empty?
+    return "Bonjour ! Pose-moi une question et je t'aiderai avec plaisir." if conversation.empty?
 
-    "Tu as dit : \"#{cleaned_input}\". Je suis un chatbot Rails basique, mais on peut me connecter a une API IA ensuite."
+    OpenaiChatService.reply(conversation)
   end
   
 end
